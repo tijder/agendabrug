@@ -1,0 +1,88 @@
+# Every push and pull request is analysed, tested and built; a tag `v1.2.3` also publishes
+# the app as a release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md', 'LICENSE']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**.md', 'LICENSE']
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter
+
+      # The generated localisation files are committed; this guards that they match the
+      # .arb files.
+      - name: Generated code is up to date
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib || {
+            echo "::error::Generated code is out of date: run 'flutter gen-l10n' and commit the result."
+            exit 1
+          }
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test --exclude-tags golden
+        env:
+          TZ: Europe/Amsterdam
+
+  macos:
+    name: Build macOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter
+
+      # The version comes from the tag, so that no bump has to be committed.
+      - name: Build
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          flags=""
+          if [ -n "$TAG" ]; then flags="--build-name=${TAG#v}"; fi
+          flutter build macos --release --build-number="$GITHUB_RUN_NUMBER" $flags
+
+      # There is no Apple developer account behind this app: Xcode signs it ad hoc ("-").
+      # That is enough for macOS to run it and to remember the calendar permission, but
+      # Gatekeeper asks for a manual "Open Anyway" the first time (see README).
+      - name: Check the signature and package
+        run: |
+          app=$(ls -d build/macos/Build/Products/Release/*.app)
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -d --entitlements - "$app"
+          ditto -c -k --keepParent "$app" agendabrug-macos.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: agendabrug-macos
+          path: agendabrug-macos.zip
+          if-no-files-found: error
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v3
+        with:
+          files: agendabrug-macos.zip
+          generate_release_notes: true
