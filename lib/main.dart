@@ -13,12 +13,13 @@ import 'services/stores.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final files = FileStore(await getApplicationSupportDirectory());
+  final directory = await getApplicationSupportDirectory();
+  final files = FileStore(directory);
   final services = Services(
     // Only macOS has the calendar store this app is about. Elsewhere it runs on sample
     // events, which is enough to try the interface and the Nextcloud side.
     local: Platform.isMacOS ? EventKitGateway() : demoGateway(),
-    credentials: KeychainCredentialStore(),
+    credentials: FileCredentialStore(directory, legacy: KeychainCredentialStore()),
     settings: files,
     index: FileSyncIndex(files),
     shell: Shell(),

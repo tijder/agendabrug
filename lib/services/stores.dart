@@ -14,8 +14,62 @@ abstract interface class CredentialStore {
   Future<void> clear();
 }
 
-/// The system keychain. On macOS the classic (file-based) keychain: the data-protection
-/// keychain needs an entitlement that only an Apple-signed build can carry.
+/// The app password in a file only the user can read (mode 0600), in the app's support
+/// directory.
+///
+/// Not the keychain, on purpose. macOS ties a keychain item to the signature of the app
+/// that wrote it, and this app is not signed by Apple: its signature is different in
+/// every build, so the keychain asked for the login password at every start, twice. What
+/// is kept here is an app password, which can be revoked in Nextcloud at any time.
+class FileCredentialStore implements CredentialStore {
+  FileCredentialStore(this.directory, {this.legacy});
+
+  final Directory directory;
+
+  /// Where an earlier version kept the login; read once, moved here and removed there.
+  final CredentialStore? legacy;
+
+  File get _file => File('${directory.path}/credentials.json');
+
+  @override
+  Future<Credentials?> read() async {
+    try {
+      if (await _file.exists()) {
+        return Credentials.fromJson(jsonDecode(await _file.readAsString()) as Map<String, dynamic>);
+      }
+    } on Object {
+      return null;
+    }
+    try {
+      final old = await legacy?.read();
+      if (old == null) return null;
+      await write(old);
+      await legacy?.clear();
+      return old;
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> write(Credentials credentials) async {
+    await directory.create(recursive: true);
+    // Empty first, closed off, and only then filled: the secret is never readable by
+    // anyone else, not even for a moment.
+    await _file.writeAsString('', flush: true);
+    if (!Platform.isWindows) await Process.run('chmod', ['600', _file.path]);
+    await _file.writeAsString(jsonEncode(credentials.toJson()), flush: true);
+  }
+
+  @override
+  Future<void> clear() async {
+    if (await _file.exists()) await _file.delete();
+  }
+}
+
+/// The system keychain, as used until the login moved to [FileCredentialStore]. On macOS
+/// the classic (file-based) keychain: the data-protection keychain needs an entitlement
+/// that only an Apple-signed build can carry.
 class KeychainCredentialStore implements CredentialStore {
   static const _key = 'nextcloud';
   final _storage = const FlutterSecureStorage(

@@ -66,7 +66,10 @@ three consequences:
 
 Then: enter the address of your Nextcloud, log in in the browser that opens, and pick the
 calendars. The app receives an app password (visible and revocable in Nextcloud under
-Settings → Security → Devices & sessions as "Agendabrug"), stored in the macOS keychain.
+Settings → Security → Devices & sessions as "Agendabrug"), stored in a file only you can read
+(`~/Library/Application Support/nl.g4d.agendabrug/credentials.json`, mode 0600). It is not in
+the keychain: for an app without an Apple signature the keychain asks for your password at
+every start.
 
 ## How it works
 

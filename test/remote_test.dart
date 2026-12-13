@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:agendabrug/models/events.dart';
@@ -8,6 +9,7 @@ import 'package:agendabrug/services/remote/caldav_client.dart';
 import 'package:agendabrug/services/remote/ics.dart';
 import 'package:agendabrug/services/remote/nextcloud_login.dart';
 import 'package:agendabrug/services/remote/remote_calendars.dart';
+import 'package:agendabrug/services/stores.dart';
 import 'package:agendabrug/services/sync/teams_link.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -394,6 +396,36 @@ void main() {
       expect(eventFromChannel(base({'availability': 'unavailable'})).fields.outOfOffice, isTrue);
       expect(eventFromChannel(base({'availability': 'free'})).availability, Availability.free);
       expect(eventFromChannel(base({})).availability, Availability.busy);
+    });
+  });
+
+  group('credential file', () {
+    const credentials = Credentials(
+      server: 'https://cloud.example',
+      loginName: 'gerben',
+      appPassword: 'app-pass',
+    );
+    late Directory directory;
+    setUp(() => directory = Directory.systemTemp.createTempSync('agendabrug-test'));
+    tearDown(() => directory.deleteSync(recursive: true));
+
+    test('keeps the login in a file only the user can read', () async {
+      final store = FileCredentialStore(directory);
+      expect(await store.read(), isNull);
+      await store.write(credentials);
+      expect((await store.read())!.appPassword, 'app-pass');
+      final file = File('${directory.path}/credentials.json');
+      expect(file.statSync().modeString(), 'rw-------');
+      await store.clear();
+      expect(await store.read(), isNull);
+    }, testOn: '!windows');
+
+    test('moves a login out of the old store, once', () async {
+      final old = MemoryCredentialStore(credentials);
+      final store = FileCredentialStore(directory, legacy: old);
+      expect((await store.read())!.loginName, 'gerben');
+      expect(await old.read(), isNull);
+      expect((await FileCredentialStore(directory).read())!.loginName, 'gerben');
     });
   });
 
