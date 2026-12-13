@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -29,11 +31,15 @@ class HomeScreen extends ConsumerWidget {
         true;
 
     return Scaffold(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+      // The list is as wide as the window, so that it scrolls wherever the pointer is; the
+      // padding keeps the content in a readable column.
+      body: LayoutBuilder(
+        builder: (context, box) => Center(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(
+              horizontal: math.max(16, (box.maxWidth - 720) / 2),
+              vertical: 16,
+            ),
             children: [
               _StatusCard(state: state),
               if (!state.calendarAccess)

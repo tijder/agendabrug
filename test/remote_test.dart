@@ -250,11 +250,44 @@ void main() {
       expect(calendarSlug('!!!'), 'agendabrug');
     });
 
+    test('a front page that refuses does not stop the search for the DAV root', () async {
+      final inner = server();
+      final adapter = FakeAdapter((options, body) {
+        if (options.uri.path == '/') return (401, '{"message":""}', {});
+        if (options.uri.path == '/.well-known/caldav') return (301, '', {});
+        return inner.respond(options, body);
+      });
+      final calendars = await client(adapter).calendars();
+      expect(calendars, hasLength(2));
+      expect(adapter.requests.first.$2.path, '/remote.php/dav/');
+    });
+
+    test('falls back to a bearer token when the Basic header does not get through', () async {
+      final inner = server();
+      final adapter = FakeAdapter((options, body) {
+        final auth = '${options.headers['Authorization']}';
+        // What Nextcloud answers when no usable login arrives.
+        if (auth != 'Bearer secret') return (options.uri.path == '/' ? 405 : 401, '', {});
+        return inner.respond(options, body);
+      });
+      final c = client(adapter);
+      expect(await c.calendars(), hasLength(2));
+      // From then on the token is used straight away.
+      final before = adapter.requests.length;
+      await c.put('https://cloud.example/x.ics', 'ICS');
+      expect(adapter.requests.length, before + 1);
+      expect(adapter.requests.last.$4['Authorization'], 'Bearer secret');
+    });
+
     test('a refused login is an auth error', () async {
       final adapter = FakeAdapter((_, _) => (401, '', {}));
       await expectLater(
         client(adapter).calendars(),
-        throwsA(isA<BridgeException>().having((e) => e.code, 'code', BridgeError.auth)),
+        throwsA(
+          isA<BridgeException>()
+              .having((e) => e.code, 'code', BridgeError.auth)
+              .having((e) => e.detail, 'detail', contains('/remote.php/dav/ → 401')),
+        ),
       );
     });
   });

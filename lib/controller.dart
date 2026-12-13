@@ -224,19 +224,22 @@ class AppController extends Notifier<AppState> {
   Future<void> loadCalendars() async {
     final remote = _remote;
     if (remote == null) return;
+    // Each side on its own: a server that does not answer must not hide the calendars of
+    // this Mac, nor the other way round.
+    Object? error;
     try {
       final access = await _s.local.requestAccess();
       final local = access ? await _s.local.calendars() : const <CalendarInfo>[];
-      final remotes = await remote.calendars();
-      state = state.copyWith(
-        calendarAccess: access,
-        localCalendars: local,
-        remoteCalendars: remotes,
-        calendarError: () => null,
-      );
+      state = state.copyWith(calendarAccess: access, localCalendars: local);
     } catch (e) {
-      state = state.copyWith(calendarError: () => e);
+      error = e;
     }
+    try {
+      state = state.copyWith(remoteCalendars: await remote.calendars());
+    } catch (e) {
+      error ??= e;
+    }
+    state = state.copyWith(calendarError: () => error);
   }
 
   // -------------------------------------------------------------- settings

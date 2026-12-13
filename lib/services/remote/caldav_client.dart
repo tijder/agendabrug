@@ -29,6 +29,8 @@ class CalDavClient implements RemoteCalendars {
     required String password,
     Dio? dio,
   }) : _base = Uri.parse(baseUrl.endsWith('/') ? baseUrl : '$baseUrl/'),
+       _basic = 'Basic ${base64Encode(utf8.encode('$username:$password'))}',
+       _bearer = 'Bearer $password',
        _dio = dio ?? Dio() {
     _dio.options
       ..connectTimeout = const Duration(seconds: 15)
@@ -36,11 +38,14 @@ class CalDavClient implements RemoteCalendars {
       ..responseType = ResponseType.plain
       // Status codes are judged here ourselves (207, 404 on delete, 412 on put).
       ..validateStatus = ((_) => true)
-      ..headers['Authorization'] = 'Basic ${base64Encode(utf8.encode('$username:$password'))}';
+      ..headers['Authorization'] = _basic;
   }
 
   final Uri _base;
   final Dio _dio;
+  final String _basic;
+  final String _bearer;
+  var _usesBearer = false;
 
   @override
   Future<List<CalendarInfo>> calendars() async {
@@ -214,14 +219,18 @@ class CalDavClient implements RemoteCalendars {
   }
 
   Future<Uri> _findDavRoot() async {
+    // For a bare server address Nextcloud's own DAV root goes first: its front page
+    // answers a PROPFIND with 401 or 405 even for a valid app password, and
+    // `/.well-known/caldav` with a redirect that is not followed for this method.
     final candidates = <Uri>[
-      _base,
       if (!_base.path.contains('/dav')) ...[
-        _base.resolve('/.well-known/caldav'),
         _base.resolve('/remote.php/dav/'),
+        _base.resolve('/.well-known/caldav'),
       ],
+      _base,
     ];
     int? lastStatus;
+    BridgeException? refused;
     for (final candidate in candidates) {
       final response = await _send(
         candidate,
@@ -232,10 +241,16 @@ class CalDavClient implements RemoteCalendars {
       );
       lastStatus = response.statusCode;
       if (lastStatus == 207) return response.realUri;
+      // One address refusing says little; only when none of them answers is it the login.
       if (lastStatus == 401 || lastStatus == 403) {
-        throw BridgeException(BridgeError.auth, statusCode: lastStatus);
+        refused ??= BridgeException(
+          BridgeError.auth,
+          statusCode: lastStatus,
+          detail: 'PROPFIND $candidate → $lastStatus',
+        );
       }
     }
+    if (refused != null) throw refused;
     throw BridgeException(BridgeError.notFound, statusCode: lastStatus, detail: '$_base');
   }
 
@@ -283,11 +298,27 @@ class CalDavClient implements RemoteCalendars {
 
   /// A request that never got an answer.
   Future<Response<String>> _guard(Future<Response<String>> Function() request) async {
-    try {
-      return await request();
-    } on DioException catch (e) {
-      throw BridgeException(BridgeError.network, detail: e.message ?? e.type.name);
+    Future<Response<String>> run() async {
+      try {
+        return await request();
+      } on DioException catch (e) {
+        throw BridgeException(BridgeError.network, detail: e.message ?? e.type.name);
+      }
     }
+
+    final response = await run();
+    if (response.statusCode != 401 || _usesBearer) return response;
+    // Some networks (a filtering proxy at work) drop a Basic `Authorization` header on
+    // its way out. Nextcloud takes an app password as a bearer token just as well, so
+    // that is tried once; when it gets through it is used from then on.
+    _dio.options.headers['Authorization'] = _bearer;
+    final second = await run();
+    if (second.statusCode == 401) {
+      _dio.options.headers['Authorization'] = _basic;
+      return response;
+    }
+    _usesBearer = true;
+    return second;
   }
 
   void _check(Response<String> response, String what) {
