@@ -256,6 +256,14 @@ final class CalendarBridge: NSObject {
       default: myStatus = "unknown"
       }
     }
+    // "Show as": free, busy, tentative or, where the account has it, out of office.
+    var availability = "busy"
+    switch event.availability {
+    case .free: availability = "free"
+    case .tentative: availability = "tentative"
+    case .unavailable: availability = "unavailable"
+    default: availability = "busy"
+    }
     let recurring = event.hasRecurrenceRules || event.isDetached
     let identifier: String = opt(event.eventIdentifier) ?? ""
     let externalIdentifier: String = opt(event.calendarItemExternalIdentifier) ?? identifier
@@ -276,7 +284,7 @@ final class CalendarBridge: NSObject {
       "myStatus": myStatus,
       "writable": opt(event.calendar)?.allowsContentModifications ?? false,
       "cancelled": event.status == .canceled,
-      "availability": event.availability == .unavailable ? "unavailable" : "other",
+      "availability": availability,
     ]
     if let location = event.location { map["location"] = location }
     if let notes = event.notes { map["notes"] = notes }

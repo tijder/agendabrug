@@ -157,6 +157,12 @@ LocalEvent eventFromChannel(Map<dynamic, dynamic> e) {
     participation: own ? Participation.own : participationOf(e['myStatus'] as String?),
     editable: own && (e['writable'] as bool? ?? false),
     cancelled: e['cancelled'] as bool? ?? false,
+    availability: switch (e['availability']) {
+      'free' => Availability.free,
+      'tentative' => Availability.tentative,
+      'unavailable' => Availability.outOfOffice,
+      _ => Availability.busy,
+    },
   );
 }
 

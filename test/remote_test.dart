@@ -392,6 +392,8 @@ void main() {
       expect(fieldsToChannel(plain).containsKey('outOfOffice'), isFalse);
       expect(fieldsToChannel(event.fields)['outOfOffice'], isFalse);
       expect(eventFromChannel(base({'availability': 'unavailable'})).fields.outOfOffice, isTrue);
+      expect(eventFromChannel(base({'availability': 'free'})).availability, Availability.free);
+      expect(eventFromChannel(base({})).availability, Availability.busy);
     });
   });
 

@@ -37,6 +37,7 @@ class MemoryLocalGateway implements LocalCalendarGateway {
     String? notes,
     String? location,
     int? occurrenceMs,
+    Availability availability = Availability.busy,
   }) {
     final event = LocalEvent(
       ref: LocalRef(
@@ -55,6 +56,7 @@ class MemoryLocalGateway implements LocalCalendarGateway {
       notes: notes,
       participation: participation,
       editable: editable ?? participation == Participation.own,
+      availability: availability,
     );
     put(event);
     return event;

@@ -37,7 +37,15 @@ String buildIcs({
       'DESCRIPTION:${escapeIcsText(url)}',
     ],
     'STATUS:${fields.tentative ? 'TENTATIVE' : 'CONFIRMED'}',
-    'TRANSP:OPAQUE',
+    'TRANSP:${fields.free ? 'TRANSPARENT' : 'OPAQUE'}',
+    // What Outlook and Exchange write; Nextcloud keeps it and ignores it.
+    'X-MICROSOFT-CDO-BUSYSTATUS:${fields.free
+        ? 'FREE'
+        : fields.away
+        ? 'OOF'
+        : fields.tentative
+        ? 'TENTATIVE'
+        : 'BUSY'}',
     if (bridgeId != null) '$bridgeIdProperty:$bridgeId',
     'END:VEVENT',
     'END:VCALENDAR',
@@ -194,6 +202,8 @@ ParsedEvent? _event(Map<String, _Property>? p) {
       location: text('LOCATION'),
       url: p['URL']?.value,
       tentative: p['STATUS']?.value.toUpperCase() == 'TENTATIVE',
+      free: p['TRANSP']?.value.toUpperCase() == 'TRANSPARENT',
+      away: p['X-MICROSOFT-CDO-BUSYSTATUS']?.value.toUpperCase() == 'OOF',
     ),
   );
 }

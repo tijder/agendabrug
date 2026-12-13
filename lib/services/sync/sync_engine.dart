@@ -460,19 +460,25 @@ class SyncEngine {
       '${calendarUrl.endsWith('/') ? calendarUrl : '$calendarUrl/'}agendabrug-$id.ics';
 }
 
-/// What a work event looks like in Nextcloud: title, time, location and the Teams link.
+/// What a work event looks like in Nextcloud: title, time, location, the Teams link and
+/// whether it shows as free, busy, tentative or out of office.
 /// An invitation that is not accepted yet is marked as tentative.
 EventFields mirrorFields(LocalEvent l) {
-  final tentative =
+  // The "?" is for an invitation that still wants an answer; an event the user merely
+  // shows as tentative is tentative in Nextcloud too, under its own title.
+  final unanswered =
       l.participation == Participation.tentative || l.participation == Participation.needsAction;
+  final tentative = unanswered || l.availability == Availability.tentative;
   return EventFields(
-    title: tentative ? '$tentativePrefix${l.fields.title}' : l.fields.title,
+    title: unanswered ? '$tentativePrefix${l.fields.title}' : l.fields.title,
     start: l.fields.start,
     end: l.fields.end,
     allDay: l.fields.allDay,
     location: l.fields.location,
     url: teamsLink([l.eventUrl, l.fields.location, l.notes]),
     tentative: tentative,
+    free: l.availability == Availability.free,
+    away: l.availability == Availability.outOfOffice,
   );
 }
 

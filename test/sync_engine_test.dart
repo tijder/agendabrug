@@ -107,6 +107,28 @@ void main() {
       await expectSettled(mirror);
     });
 
+    test('carries "show as": free, tentative and out of office', () async {
+      local.add('a', 'Beschikbaar test', at(15), availability: Availability.free);
+      local.add('b', 'Maybe lunch', at(15, 12), availability: Availability.tentative);
+      local.add('c', 'Holiday', at(16), availability: Availability.outOfOffice);
+      local.add('d', 'Plain', at(17));
+      await sync(mirror);
+
+      final free = remote.byTitle(work, 'Beschikbaar test')!;
+      expect(free.transparent, isTrue);
+      // Tentative by the user's own choice: no "?", that is for unanswered invitations.
+      expect(remote.byTitle(work, 'Maybe lunch')!.fields.tentative, isTrue);
+      expect(remote.byTitle(work, 'Holiday')!.fields.away, isTrue);
+      expect(remote.byTitle(work, 'Plain')!.transparent, isFalse);
+      expect(remote.objects[free.href]!.$1, contains('TRANSP:TRANSPARENT'));
+      await expectSettled(mirror);
+
+      // Changing it at work follows.
+      local.add('a', 'Beschikbaar test', at(15));
+      expect((await sync(mirror)).remoteUpdated, 1);
+      expect(remote.byTitle(work, 'Beschikbaar test')!.transparent, isFalse);
+    });
+
     test('updates a moved event and removes a deleted one', () async {
       local.add('a', 'Standup', at(15));
       local.add('b', 'Lunch', at(16, 12));

@@ -32,6 +32,9 @@ enum Participation {
   declined,
 }
 
+/// How an event counts towards the user's free/busy time in the work calendar.
+enum Availability { busy, free, tentative, outOfOffice }
+
 /// The part of an event that travels between the two sides.
 ///
 /// Timed events carry UTC instants. All-day events carry UTC midnights that stand for
@@ -47,6 +50,8 @@ class EventFields {
     this.url,
     this.tentative = false,
     this.outOfOffice,
+    this.free = false,
+    this.away = false,
   });
 
   final String title;
@@ -63,6 +68,13 @@ class EventFields {
   /// availability of an existing event alone and makes a new one busy.
   final bool? outOfOffice;
 
+  /// Towards Nextcloud: the event does not block time ("show as free").
+  final bool free;
+
+  /// Towards Nextcloud: the work calendar shows it as out of office. Nextcloud has no such
+  /// state, so it only travels as a note for clients that know it.
+  final bool away;
+
   /// What both sides can hold and hand back: the fields a write-back may change.
   String get coreHash => [
     title.trim(),
@@ -74,7 +86,7 @@ class EventFields {
   ].join('\u001f');
 
   /// Changes exactly when the mirrored event has to be written again.
-  String get fullHash => [coreHash, url ?? '', tentative].join('\u001f');
+  String get fullHash => [coreHash, url ?? '', tentative, free, away].join('\u001f');
 
   EventFields copyWith({String? title, String? Function()? location, String? Function()? url}) =>
       EventFields(
@@ -86,6 +98,8 @@ class EventFields {
         url: url == null ? this.url : url(),
         tentative: tentative,
         outOfOffice: outOfOffice,
+        free: free,
+        away: away,
       );
 }
 
@@ -121,6 +135,7 @@ class LocalEvent {
     this.participation = Participation.own,
     this.editable = true,
     this.cancelled = false,
+    this.availability = Availability.busy,
   });
 
   final LocalRef ref;
@@ -133,6 +148,9 @@ class LocalEvent {
   /// The user may change it: their own appointment in a writable calendar.
   final bool editable;
   final bool cancelled;
+
+  /// "Show as" in the work calendar.
+  final Availability availability;
 
   String get key => ref.key;
 
