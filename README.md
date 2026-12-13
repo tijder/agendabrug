@@ -99,6 +99,18 @@ Flutter version: see `.flutter-version`.
 flutter test --exclude-tags golden      # everything except the rendered screens
 flutter test --tags golden --update-goldens test/screenshots/   # render the screens to PNG
 flutter gen-l10n                        # after editing lib/l10n/*.arb
+```
+
+The app icon is drawn in `assets/icon/icon.svg`. After a change, render the sizes again:
+
+```sh
+for s in 16 32 64 128 256 512 1024; do
+  magick -background none -density 300 assets/icon/icon.svg -resize ${s}x${s} -depth 8 \
+    PNG32:macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_$s.png
+done
+```
+
+```sh
 flutter run -d linux                    # the interface on sample events, real Nextcloud
 ```
 

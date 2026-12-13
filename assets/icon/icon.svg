@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1489B8"/>
+      <stop offset="1" stop-color="#0A5578"/>
+    </linearGradient>
+  </defs>
+  <!-- macOS icon grid: an 824 px rounded square inside a 1024 px canvas -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+
+  <!-- calendar sheet -->
+  <rect x="262" y="290" width="500" height="470" rx="56" fill="#FFFFFF"/>
+  <path d="M262 346a56 56 0 0 1 56-56h388a56 56 0 0 1 56 56v74H262z" fill="#D8EEF7"/>
+  <rect x="356" y="236" width="44" height="120" rx="22" fill="#FFFFFF"/>
+  <rect x="624" y="236" width="44" height="120" rx="22" fill="#FFFFFF"/>
+  <rect x="368" y="300" width="20" height="60" rx="10" fill="#0A5578"/>
+  <rect x="636" y="300" width="20" height="60" rx="10" fill="#0A5578"/>
+
+  <!-- two arrows: the bridge, one each way -->
+  <g fill="none" stroke="#0B6E99" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M372 532h270"/>
+    <path d="M582 472l64 60-64 60"/>
+    <path d="M652 656H382"/>
+    <path d="M442 596l-64 60 64 60"/>
+  </g>
+</svg>
