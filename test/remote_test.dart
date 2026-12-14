@@ -361,6 +361,13 @@ void main() {
       expect(of({'myStatus': 'declined'}), Participation.declined);
       // The store does not say: show the meeting rather than hide it.
       expect(of({'myStatus': 'none'}), Participation.accepted);
+      // An Exchange account names nobody as the current user; an invitation that is not
+      // accepted shows as tentative there.
+      expect(of({'myStatus': 'none', 'availability': 'tentative'}), Participation.needsAction);
+      expect(of({'myStatus': 'unknown', 'availability': 'tentative'}), Participation.needsAction);
+      expect(of({'myStatus': 'unknown', 'availability': 'busy'}), Participation.accepted);
+      // The user's own answer, when the store has it, goes before "show as".
+      expect(of({'availability': 'tentative'}), Participation.accepted);
       expect(of({'organizerIsMe': true, 'myStatus': 'pending'}), Participation.own);
       expect(of({'hasAttendees': false, 'myStatus': 'none'}), Participation.own);
 

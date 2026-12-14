@@ -154,7 +154,9 @@ LocalEvent eventFromChannel(Map<dynamic, dynamic> e) {
     ),
     notes: e['notes'] as String?,
     eventUrl: e['url'] as String?,
-    participation: own ? Participation.own : participationOf(e['myStatus'] as String?),
+    participation: own
+        ? Participation.own
+        : participationOf(e['myStatus'] as String?, tentative: e['availability'] == 'tentative'),
     editable: own && (e['writable'] as bool? ?? false),
     cancelled: e['cancelled'] as bool? ?? false,
     availability: switch (e['availability']) {
@@ -167,11 +169,15 @@ LocalEvent eventFromChannel(Map<dynamic, dynamic> e) {
 }
 
 /// EventKit's answer for the user's own attendee entry. When the store does not say
-/// (no entry for the user, or a status it calls unknown), the meeting counts as accepted:
-/// showing a meeting too many is the safer mistake than hiding one.
-Participation participationOf(String? status) => switch (status) {
+/// (no entry for the user, or a status it calls unknown), "show as" decides: an Exchange
+/// account marks nobody as the current user and reports every status as unknown, but an
+/// invitation that is not accepted shows as tentative. It cannot tell "not answered" from
+/// "tentatively accepted"; such a meeting counts as not answered. Anything else counts as
+/// accepted: showing a meeting too many is the safer mistake than hiding one.
+Participation participationOf(String? status, {bool tentative = false}) => switch (status) {
+  'accepted' => Participation.accepted,
   'tentative' => Participation.tentative,
   'declined' => Participation.declined,
   'pending' => Participation.needsAction,
-  _ => Participation.accepted,
+  _ => tentative ? Participation.needsAction : Participation.accepted,
 };
