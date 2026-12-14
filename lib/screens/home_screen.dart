@@ -160,6 +160,12 @@ class HomeScreen extends ConsumerWidget {
                           ),
                           _Hint(l10n.mirrorFilterHint),
                           SwitchListTile(
+                            title: Text(l10n.mirrorSkipFree),
+                            subtitle: Text(l10n.mirrorSkipFreeHint),
+                            value: s.mirrorSkipFree,
+                            onChanged: (v) => app.update(s.copyWith(mirrorSkipFree: v)),
+                          ),
+                          SwitchListTile(
                             title: Text(l10n.mirrorEditable),
                             subtitle: Text(l10n.mirrorEditableHint),
                             isThreeLine: true,

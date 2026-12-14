@@ -165,6 +165,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'De getallen zeggen hoeveel afspraken van de laatste sync onder elke keuze vallen. Meetings onder voorbehoud en onbeantwoorde meetings krijgen een ‘?’ voor de titel. Geeft het werk-account je antwoord niet door, dan telt een meeting die als ‘onder voorbehoud’ in je agenda staat als niet beantwoord.';
 
   @override
+  String get mirrorSkipFree => 'Afspraken waarop ik vrij ben overslaan';
+
+  @override
+  String get mirrorSkipFreeHint =>
+      'Afspraken die in de werkagenda op ‘vrij’ (beschikbaar) staan blijven daar. Ook handig voor een meeting waarop je niet hebt geantwoord en die toch meekomt: zet hem op het werk op vrij.';
+
+  @override
   String get mirrorEditable => 'Wijzigingen in die Nextcloud-agenda gaan terug naar het werk';
 
   @override

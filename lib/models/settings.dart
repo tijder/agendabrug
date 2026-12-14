@@ -20,6 +20,7 @@ class Settings {
     this.workCalendarIds = const {},
     this.mirrorCalendarUrl,
     this.include = defaultInclude,
+    this.mirrorSkipFree = false,
     this.mirrorEditable = false,
     this.workTargetCalendarId,
     this.reverse = const {},
@@ -49,6 +50,10 @@ class Settings {
   final Set<String> workCalendarIds;
   final String? mirrorCalendarUrl;
   final Set<Participation> include;
+
+  /// Work events shown as "free" stay at work. Also the way to leave out a meeting whose
+  /// answer the calendar store does not give: set it to free in the work calendar.
+  final bool mirrorSkipFree;
 
   /// Changes made in the mirror calendar travel back to the work calendar.
   final bool mirrorEditable;
@@ -88,6 +93,7 @@ class Settings {
     Set<String>? workCalendarIds,
     String? Function()? mirrorCalendarUrl,
     Set<Participation>? include,
+    bool? mirrorSkipFree,
     bool? mirrorEditable,
     String? Function()? workTargetCalendarId,
     Map<String, ReverseMode>? reverse,
@@ -107,6 +113,7 @@ class Settings {
     workCalendarIds: workCalendarIds ?? this.workCalendarIds,
     mirrorCalendarUrl: mirrorCalendarUrl == null ? this.mirrorCalendarUrl : mirrorCalendarUrl(),
     include: include ?? this.include,
+    mirrorSkipFree: mirrorSkipFree ?? this.mirrorSkipFree,
     mirrorEditable: mirrorEditable ?? this.mirrorEditable,
     workTargetCalendarId: workTargetCalendarId == null
         ? this.workTargetCalendarId
@@ -130,6 +137,7 @@ class Settings {
     'workCalendarIds': workCalendarIds.toList(),
     'mirrorCalendarUrl': mirrorCalendarUrl,
     'include': include.map((p) => p.name).toList(),
+    'mirrorSkipFree': mirrorSkipFree,
     'mirrorEditable': mirrorEditable,
     'workTargetCalendarId': workTargetCalendarId,
     'reverse': reverse.map((url, mode) => MapEntry(url, mode.name)),
@@ -157,6 +165,7 @@ class Settings {
       include: json['include'] is List
           ? {for (final name in json['include'] as List) ?named(Participation.values, name)}
           : d.include,
+      mirrorSkipFree: json['mirrorSkipFree'] as bool? ?? d.mirrorSkipFree,
       mirrorEditable: json['mirrorEditable'] as bool? ?? d.mirrorEditable,
       workTargetCalendarId: json['workTargetCalendarId'] as String?,
       reverse: {

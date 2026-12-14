@@ -49,6 +49,8 @@
   "participationNeedsAction": "Not answered",
   "participationDeclined": "Declined",
   "mirrorFilterHint": "The numbers say how many events of the last sync fall under each choice. Tentative and unanswered meetings get a “?” in front of their title. When the work account does not pass on your answer, a meeting that shows as tentative in your calendar counts as not answered.",
+  "mirrorSkipFree": "Skip events on which I am free",
+  "mirrorSkipFreeHint": "Events shown as “free” in the work calendar stay there. Also useful for a meeting you did not answer that still travels: set it to free at work.",
   "mirrorEditable": "Changes in that Nextcloud calendar go back to work",
   "mirrorEditableHint": "New events are created in the work calendar below, and changes to your own appointments travel back. Meetings organised by someone else are put back as they were. Accepting, declining and inviting people is not possible from Nextcloud.",
   "sectionReverse": "Nextcloud → work",

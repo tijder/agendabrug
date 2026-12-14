@@ -357,6 +357,18 @@ abstract class AppLocalizations {
   /// **'The numbers say how many events of the last sync fall under each choice. Tentative and unanswered meetings get a “?” in front of their title. When the work account does not pass on your answer, a meeting that shows as tentative in your calendar counts as not answered.'**
   String get mirrorFilterHint;
 
+  /// No description provided for @mirrorSkipFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip events on which I am free'**
+  String get mirrorSkipFree;
+
+  /// No description provided for @mirrorSkipFreeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Events shown as “free” in the work calendar stay there. Also useful for a meeting you did not answer that still travels: set it to free at work.'**
+  String get mirrorSkipFreeHint;
+
   /// No description provided for @mirrorEditable.
   ///
   /// In en, this message translates to:

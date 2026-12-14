@@ -166,6 +166,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The numbers say how many events of the last sync fall under each choice. Tentative and unanswered meetings get a “?” in front of their title. When the work account does not pass on your answer, a meeting that shows as tentative in your calendar counts as not answered.';
 
   @override
+  String get mirrorSkipFree => 'Skip events on which I am free';
+
+  @override
+  String get mirrorSkipFreeHint =>
+      'Events shown as “free” in the work calendar stay there. Also useful for a meeting you did not answer that still travels: set it to free at work.';
+
+  @override
   String get mirrorEditable => 'Changes in that Nextcloud calendar go back to work';
 
   @override

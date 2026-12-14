@@ -148,7 +148,8 @@ class SyncEngine {
         s.workCalendarIds.contains(l.calendarId) &&
         l.marker == null &&
         !copies.contains(l.key) &&
-        !l.cancelled;
+        !l.cancelled &&
+        !(s.mirrorSkipFree && l.availability == Availability.free);
     bool wanted(LocalEvent l) => source(l) && s.include.contains(l.participation);
     for (final l in run.locals.where(source)) {
       run.report.meetings.update(l.participation, (n) => n + 1, ifAbsent: () => 1);

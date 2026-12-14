@@ -18,6 +18,8 @@ Nextcloud calendar.
   shows how many events fall under it.
 - Some accounts (Exchange) do not pass your answer on to macOS. A meeting that shows as
   tentative in your calendar then counts as not answered; the others count as accepted.
+- Events shown as free at work can be left out. That is also the way to keep out a meeting
+  whose answer macOS does not know: set it to free in the work calendar.
 - Tentative and unanswered meetings get a `?` in front of their title and
   `STATUS:TENTATIVE`. When you accept or decline, Nextcloud follows.
 - Only the title, time, location and the Teams join link leave the Mac. No description, no

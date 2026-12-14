@@ -113,6 +113,27 @@ void main() {
       await expectSettled(mirror);
     });
 
+    test('events shown as free can be left out', () async {
+      local.add('a', 'Daily', at(15), participation: Participation.accepted);
+      local.add(
+        'b',
+        'Optional daily',
+        at(15, 12),
+        participation: Participation.accepted,
+        availability: Availability.free,
+      );
+      await sync(mirror);
+      expect(remote.all(work), hasLength(2));
+
+      final skip = mirror.copyWith(mirrorSkipFree: true);
+      final report = await sync(skip);
+      expect(report.remoteDeleted, 1);
+      expect(remote.all(work).single.fields.title, 'Daily');
+      // Left out before the filter, so not counted under an answer either.
+      expect(report.meetings, {Participation.accepted: 1});
+      await expectSettled(skip);
+    });
+
     test('carries "show as": free, tentative and out of office', () async {
       local.add('a', 'Beschikbaar test', at(15), availability: Availability.free);
       local.add('b', 'Maybe lunch', at(15, 12), availability: Availability.tentative);
