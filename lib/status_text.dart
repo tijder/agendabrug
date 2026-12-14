@@ -7,6 +7,7 @@ import 'l10n/app_localizations.dart';
 /// One line that says how the sync is doing; shown in the window and in the menu bar.
 String statusText(AppLocalizations l10n, AppState state) {
   if (state.syncing) return l10n.syncing;
+  if (state.pending) return l10n.statusPending;
   if (state.lastError case final error?) return describeError(l10n, error);
   final report = state.lastReport;
   if (report == null) return l10n.statusNever;

@@ -63,6 +63,7 @@ class AppState {
     this.remoteCalendars = const [],
     this.calendarError,
     this.syncing = false,
+    this.pending = false,
     this.lastReport,
     this.lastError,
     this.launchAtLogin = false,
@@ -83,6 +84,9 @@ class AppState {
   /// Why the calendar lists could not be loaded.
   final Object? calendarError;
   final bool syncing;
+
+  /// A setting was changed and the run that applies it has not started yet.
+  final bool pending;
   final SyncReport? lastReport;
 
   /// A run that failed as a whole.
@@ -100,6 +104,7 @@ class AppState {
     List<CalendarInfo>? remoteCalendars,
     Object? Function()? calendarError,
     bool? syncing,
+    bool? pending,
     SyncReport? Function()? lastReport,
     Object? Function()? lastError,
     bool? launchAtLogin,
@@ -114,6 +119,7 @@ class AppState {
     remoteCalendars: remoteCalendars ?? this.remoteCalendars,
     calendarError: calendarError == null ? this.calendarError : calendarError(),
     syncing: syncing ?? this.syncing,
+    pending: pending ?? this.pending,
     lastReport: lastReport == null ? this.lastReport : lastReport(),
     lastError: lastError == null ? this.lastError : lastError(),
     launchAtLogin: launchAtLogin ?? this.launchAtLogin,
@@ -246,7 +252,7 @@ class AppController extends Notifier<AppState> {
 
   Future<void> update(Settings settings) async {
     final intervalChanged = settings.intervalMinutes != state.settings.intervalMinutes;
-    state = state.copyWith(settings: settings);
+    state = state.copyWith(settings: settings, pending: _remote != null);
     await _s.settings.save(settings);
     if (intervalChanged) _schedule();
     // A burst of clicks becomes one run.
@@ -275,13 +281,15 @@ class AppController extends Notifier<AppState> {
   }
 
   Future<void> syncNow() async {
+    // This run applies whatever was waiting for one.
+    _debounce?.cancel();
     final remote = _remote;
-    if (remote == null) return;
-    if (state.syncing) {
-      _again = true;
+    if (remote == null || state.syncing) {
+      _again = remote != null;
+      state = state.copyWith(pending: false);
       return;
     }
-    state = state.copyWith(syncing: true);
+    state = state.copyWith(syncing: true, pending: false);
     try {
       final report = await SyncEngine(
         local: _s.local,

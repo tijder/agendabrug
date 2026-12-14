@@ -74,9 +74,11 @@ Services _services({required bool loggedIn}) => Services(
 void main() {
   setUpAll(_loadFonts);
 
-  for (final (name, loggedIn, locale) in [
-    ('home', true, const Locale('nl')),
-    ('login', false, const Locale('en')),
+  for (final (name, loggedIn, locale, tab) in [
+    ('home', true, const Locale('nl'), null),
+    ('home_reverse', true, const Locale('nl'), 'Nextcloud → werk'),
+    ('home_general', true, const Locale('nl'), 'Algemeen'),
+    ('login', false, const Locale('en'), null),
   ]) {
     testWidgets(name, (tester) async {
       tester.view
@@ -95,6 +97,11 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
+      if (tab != null) {
+        await tester.tap(find.text(tab));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
 
       await expectLater(find.byType(AgendabrugApp), matchesGoldenFile('goldens/$name.png'));
 

@@ -38,6 +38,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Log out';
 
   @override
+  String get logoutTitle => 'Log out of Nextcloud?';
+
+  @override
+  String get logoutBody =>
+      'Syncing stops until you log in again. What was synced stays in both calendars.';
+
+  @override
   String account(String user, String server) {
     return '$user on $server';
   }
@@ -50,6 +57,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusNever => 'Not synced yet';
+
+  @override
+  String get statusPending => 'Change saved; syncing in a moment…';
 
   @override
   String statusLast(String time) {
@@ -98,6 +108,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mirrorSources => 'Work calendars';
 
   @override
+  String get mirrorNoSource => 'Choose at least one work calendar; nothing is copied now.';
+
+  @override
+  String get mirrorNoTarget =>
+      'Choose the calendar that receives the work events; nothing is copied now.';
+
+  @override
+  String get reverseNoTarget => 'Choose a work calendar; without one no blocks are made.';
+
+  @override
   String get mirrorTarget => 'Nextcloud calendar that receives them';
 
   @override
@@ -143,7 +163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mirrorFilterHint =>
-      'Tentative and unanswered meetings get a “?” in front of their title.';
+      'The numbers say how many events of the last sync fall under each choice. Tentative and unanswered meetings get a “?” in front of their title. When the work account does not pass on your answer, a meeting that shows as tentative in your calendar counts as not answered.';
 
   @override
   String get mirrorEditable => 'Changes in that Nextcloud calendar go back to work';

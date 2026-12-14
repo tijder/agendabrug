@@ -32,6 +32,10 @@ class SyncReport {
   int localDeleted = 0;
   final List<SyncFailure> failures = [];
 
+  /// How the user stands towards the events of the source calendars inside the window,
+  /// counted before the filter: what each choice in the filter is about.
+  final Map<Participation, int> meetings = {};
+
   int get changes =>
       remoteCreated + remoteUpdated + remoteDeleted + localCreated + localUpdated + localDeleted;
 }
@@ -140,12 +144,15 @@ class SyncEngine {
     };
     var managed = 0;
 
-    bool wanted(LocalEvent l) =>
+    bool source(LocalEvent l) =>
         s.workCalendarIds.contains(l.calendarId) &&
         l.marker == null &&
         !copies.contains(l.key) &&
-        !l.cancelled &&
-        s.include.contains(l.participation);
+        !l.cancelled;
+    bool wanted(LocalEvent l) => source(l) && s.include.contains(l.participation);
+    for (final l in run.locals.where(source)) {
+      run.report.meetings.update(l.participation, (n) => n + 1, ifAbsent: () => 1);
+    }
 
     for (final pair in run.pairs.where((p) => p.link == link).toList()) {
       managed++;

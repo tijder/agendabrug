@@ -37,6 +37,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get logout => 'Uitloggen';
 
   @override
+  String get logoutTitle => 'Uitloggen bij Nextcloud?';
+
+  @override
+  String get logoutBody =>
+      'Het synchroniseren stopt tot je opnieuw inlogt. Wat al gesynchroniseerd is blijft in beide agenda\'s staan.';
+
+  @override
   String account(String user, String server) {
     return '$user op $server';
   }
@@ -49,6 +56,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get statusNever => 'Nog niet gesynchroniseerd';
+
+  @override
+  String get statusPending => 'Wijziging opgeslagen; synchroniseren start zo…';
 
   @override
   String statusLast(String time) {
@@ -97,6 +107,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get mirrorSources => 'Werkagenda\'s';
 
   @override
+  String get mirrorNoSource => 'Kies minstens één werkagenda; nu wordt er niets gekopieerd.';
+
+  @override
+  String get mirrorNoTarget =>
+      'Kies de agenda die de werkafspraken ontvangt; nu wordt er niets gekopieerd.';
+
+  @override
+  String get reverseNoTarget => 'Kies een werkagenda; zonder worden er geen blokken gemaakt.';
+
+  @override
   String get mirrorTarget => 'Nextcloud-agenda die ze ontvangt';
 
   @override
@@ -142,7 +162,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get mirrorFilterHint =>
-      'Meetings onder voorbehoud en onbeantwoorde meetings krijgen een ‘?’ voor de titel.';
+      'De getallen zeggen hoeveel afspraken van de laatste sync onder elke keuze vallen. Meetings onder voorbehoud en onbeantwoorde meetings krijgen een ‘?’ voor de titel. Geeft het werk-account je antwoord niet door, dan telt een meeting die als ‘onder voorbehoud’ in je agenda staat als niet beantwoord.';
 
   @override
   String get mirrorEditable => 'Wijzigingen in die Nextcloud-agenda gaan terug naar het werk';

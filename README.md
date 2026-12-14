@@ -14,7 +14,10 @@ work server is never contacted directly.
 Nextcloud calendar.
 
 - You choose which meetings travel, by your own answer: your own appointments, accepted,
-  tentative, not answered, declined. Declined is off by default.
+  tentative, not answered, declined. Declined is off by default. After a sync each choice
+  shows how many events fall under it.
+- Some accounts (Exchange) do not pass your answer on to macOS. A meeting that shows as
+  tentative in your calendar then counts as not answered; the others count as accepted.
 - Tentative and unanswered meetings get a `?` in front of their title and
   `STATUS:TENTATIVE`. When you accept or decline, Nextcloud follows.
 - Only the title, time, location and the Teams join link leave the Mac. No description, no

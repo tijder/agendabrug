@@ -141,6 +141,18 @@ abstract class AppLocalizations {
   /// **'Log out'**
   String get logout;
 
+  /// No description provided for @logoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out of Nextcloud?'**
+  String get logoutTitle;
+
+  /// No description provided for @logoutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing stops until you log in again. What was synced stays in both calendars.'**
+  String get logoutBody;
+
   /// No description provided for @account.
   ///
   /// In en, this message translates to:
@@ -164,6 +176,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not synced yet'**
   String get statusNever;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Change saved; syncing in a moment…'**
+  String get statusPending;
 
   /// No description provided for @statusLast.
   ///
@@ -230,6 +248,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Work calendars'**
   String get mirrorSources;
+
+  /// No description provided for @mirrorNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one work calendar; nothing is copied now.'**
+  String get mirrorNoSource;
+
+  /// No description provided for @mirrorNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the calendar that receives the work events; nothing is copied now.'**
+  String get mirrorNoTarget;
+
+  /// No description provided for @reverseNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a work calendar; without one no blocks are made.'**
+  String get reverseNoTarget;
 
   /// No description provided for @mirrorTarget.
   ///
@@ -318,7 +354,7 @@ abstract class AppLocalizations {
   /// No description provided for @mirrorFilterHint.
   ///
   /// In en, this message translates to:
-  /// **'Tentative and unanswered meetings get a “?” in front of their title.'**
+  /// **'The numbers say how many events of the last sync fall under each choice. Tentative and unanswered meetings get a “?” in front of their title. When the work account does not pass on your answer, a meeting that shows as tentative in your calendar counts as not answered.'**
   String get mirrorFilterHint;
 
   /// No description provided for @mirrorEditable.

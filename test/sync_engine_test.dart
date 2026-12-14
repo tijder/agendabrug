@@ -87,6 +87,12 @@ void main() {
       // Narrowing the filter removes what no longer passes.
       final report = await sync(mirror.copyWith(include: {Participation.accepted}));
       expect(report.remoteDeleted, 1);
+      // The report counts every answer, also what the filter leaves out.
+      expect(report.meetings, {
+        Participation.accepted: 1,
+        Participation.declined: 1,
+        Participation.needsAction: 1,
+      });
       expect(remote.all(work).map((e) => e.fields.title), {'Accepted'});
     });
 
